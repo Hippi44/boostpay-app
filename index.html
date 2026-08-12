@@ -19,6 +19,15 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      (function () {
+        var p = sessionStorage.getItem('asPath');
+        if (p) {
+          sessionStorage.removeItem('asPath');
+          history.replaceState(null, '', p);
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

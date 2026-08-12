@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting…</title>
+    <script>
+      (function () {
+        var p = window.location.pathname + window.location.search;
+        sessionStorage.setItem('asPath', p);
+        window.location.replace('/boostpay-app/');
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
