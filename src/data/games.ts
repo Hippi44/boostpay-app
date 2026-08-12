@@ -1,6 +1,6 @@
 import type { Game } from '@/types';
 
-const cover = (slug: string) => `/covers/${slug}.svg`;
+const cover = (slug: string) => `${import.meta.env.BASE_URL}covers/${slug}.svg`;
 
 const game = (
   slug: string,

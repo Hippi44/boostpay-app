@@ -53,7 +53,7 @@ export function Hero() {
 
       {/* Арт заменяется на свой файл: положить public/hero/hero.png и поменять src. */}
       <div className={styles.art} aria-hidden>
-        <img className={styles.artImage} src="/hero/hero.svg" alt="" />
+        <img className={styles.artImage} src={`${import.meta.env.BASE_URL}hero/hero.svg`} alt="" />
       </div>
     </section>
   );
