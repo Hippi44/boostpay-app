@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420" width="520" height="420" role="img" aria-label="Цифровые товары для игр">
+  <defs>
+    <linearGradient id="pad" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9d5ff"/>
+      <stop offset="55%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2e2545"/>
+      <stop offset="100%" stop-color="#191330"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="262" cy="216" rx="240" ry="196" fill="url(#halo)"/>
+
+  <!-- Кристаллы -->
+  <g opacity="0.95">
+    <path d="M404 78 L446 118 L404 176 L362 118 Z" fill="url(#crystal)" opacity="0.9"/>
+    <path d="M404 78 L446 118 L404 118 Z" fill="#ffffff" opacity="0.28"/>
+    <path d="M458 186 L482 208 L458 240 L434 208 Z" fill="url(#crystal)" opacity="0.75"/>
+    <path d="M60 128 L84 150 L60 182 L36 150 Z" fill="url(#crystal)" opacity="0.6"/>
+  </g>
+
+  <!-- Карточки сервисов -->
+  <g>
+    <rect x="52" y="196" width="112" height="80" rx="16" fill="url(#card)" stroke="#8b5cf6" stroke-opacity="0.45" stroke-width="1.5" transform="rotate(-9 108 236)"/>
+    <circle cx="108" cy="230" r="19" fill="#8b5cf6" opacity="0.9" transform="rotate(-9 108 236)"/>
+    <rect x="86" y="256" width="44" height="7" rx="3.5" fill="#ffffff" opacity="0.35" transform="rotate(-9 108 236)"/>
+    <rect x="112" y="150" width="104" height="74" rx="15" fill="url(#card)" stroke="#c084fc" stroke-opacity="0.35" stroke-width="1.5" transform="rotate(7 164 187)"/>
+    <path d="M150 178 h30 M150 190 h44" stroke="#c084fc" stroke-opacity="0.6" stroke-width="6" stroke-linecap="round" transform="rotate(7 164 187)"/>
+  </g>
+
+  <!-- Монеты -->
+  <g>
+    <ellipse cx="272" cy="330" rx="46" ry="16" fill="#b45309" opacity="0.55"/>
+    <g>
+      <rect x="226" y="292" width="92" height="30" rx="15" fill="url(#coin)"/>
+      <ellipse cx="272" cy="292" rx="46" ry="16" fill="#fcd34d"/>
+      <rect x="226" y="270" width="92" height="26" rx="13" fill="url(#coin)"/>
+      <ellipse cx="272" cy="270" rx="46" ry="16" fill="#fde68a"/>
+      <ellipse cx="272" cy="270" rx="26" ry="9" fill="#f59e0b" opacity="0.45"/>
+    </g>
+  </g>
+
+  <!-- Геймпад -->
+  <g transform="translate(150 214)">
+    <path d="M56 34 C28 34 8 56 4 92 C0 124 12 142 32 142 C48 142 56 130 68 122 H140 C152 130 160 142 176 142 C196 142 208 124 204 92 C200 56 180 34 152 34 Z" fill="url(#pad)"/>
+    <path d="M56 34 C28 34 8 56 4 92 C2 108 4 120 10 128 C18 100 34 62 66 52 Z" fill="#ffffff" opacity="0.18"/>
+    <rect x="36" y="70" width="10" height="34" rx="5" fill="#2e1065" opacity="0.75"/>
+    <rect x="24" y="82" width="34" height="10" rx="5" fill="#2e1065" opacity="0.75"/>
+    <circle cx="158" cy="76" r="8" fill="#f9a8d4"/>
+    <circle cx="176" cy="94" r="8" fill="#93c5fd"/>
+    <circle cx="140" cy="94" r="8" fill="#a7f3d0"/>
+    <circle cx="158" cy="112" r="8" fill="#fde68a"/>
+    <circle cx="82" cy="118" r="13" fill="#2e1065" opacity="0.55"/>
+    <circle cx="126" cy="118" r="13" fill="#2e1065" opacity="0.55"/>
+    <rect x="86" y="58" width="36" height="9" rx="4.5" fill="#2e1065" opacity="0.35"/>
+  </g>
+
+  <!-- Молния «мгновенная выдача» -->
+  <g transform="translate(348 268)">
+    <circle cx="30" cy="30" r="30" fill="#12101c" stroke="#8b5cf6" stroke-opacity="0.5" stroke-width="1.5"/>
+    <path d="M33 12 L20 34 h9 l-3 16 14 -23 h-9 z" fill="#c084fc"/>
+  </g>
+
+  <!-- Искры -->
+  <g fill="#e9d5ff">
+    <circle cx="94" cy="96" r="3" opacity="0.8"/>
+    <circle cx="330" cy="60" r="2.5" opacity="0.7"/>
+    <circle cx="486" cy="132" r="3" opacity="0.6"/>
+    <circle cx="150" cy="352" r="2.5" opacity="0.5"/>
+    <circle cx="428" cy="356" r="3" opacity="0.55"/>
+  </g>
+</svg>

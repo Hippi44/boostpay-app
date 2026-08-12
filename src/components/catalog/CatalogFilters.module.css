@@ -1,0 +1,65 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  align-self: start;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.block {
+  min-width: 0;
+}
+
+.blockTitle {
+  margin-bottom: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+}
+
+.item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  text-align: left;
+  color: var(--text-secondary);
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.item:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.itemButton {
+  font: inherit;
+}
+
+.itemActive {
+  background: var(--accent-soft);
+  font-weight: 600;
+  color: var(--accent-2);
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  transition: color var(--t-fast) var(--ease);
+}
+
+.clear:hover {
+  color: var(--text);
+}

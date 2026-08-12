@@ -1,0 +1,205 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--t-base) var(--ease), background var(--t-base) var(--ease);
+}
+
+.scrolled {
+  border-bottom-color: var(--border);
+  background: rgba(10, 8, 18, 0.86);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--header-h);
+}
+
+.burger {
+  display: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+.burger:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.desktopOnly {
+  display: contents;
+}
+
+.search {
+  margin-left: 4px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.navLink:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.iconButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+
+.iconButton:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.login {
+  padding-inline: 20px;
+}
+
+.mobile {
+  padding: 8px 0 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  max-height: calc(100vh - var(--header-h-mobile));
+  overflow-y: auto;
+  animation: fadeIn var(--t-fast) var(--ease-out);
+}
+
+.mobileTitle {
+  margin: 14px 0 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.mobileList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+}
+
+.mobileLink {
+  display: block;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.mobileLink:active {
+  background: var(--surface-hover);
+}
+
+.mobileLogin {
+  margin-top: 18px;
+}
+
+/* В мобильном меню поиск нужен снова — в самой шапке он скрыт. */
+.mobile .mobileSearch {
+  display: block;
+  max-width: none;
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .nav {
+    display: none;
+  }
+
+  .search {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .inner {
+    height: var(--header-h-mobile);
+    gap: 10px;
+  }
+
+  .burger {
+    display: grid;
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+
+  .search {
+    display: none;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+
+  .iconButton {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+  }
+}
