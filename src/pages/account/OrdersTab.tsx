@@ -91,12 +91,14 @@ export function OrdersTab() {
                     <span className={styles.product}>{order.productTitle}</span>
                   </span>
 
-                  <Badge tone={statusTone[order.status]} dot={order.status === 'processing'}>
-                    {ORDER_STATUS_LABEL[order.status]}
-                  </Badge>
+                  <span className={styles.meta}>
+                    <Badge tone={statusTone[order.status]} dot={order.status === 'processing'}>
+                      {ORDER_STATUS_LABEL[order.status]}
+                    </Badge>
+                    <span className={styles.date}>{formatOrderDate(order.createdAt)}</span>
+                    <span className={styles.price}>{formatPrice(order.total)}</span>
+                  </span>
 
-                  <span className={styles.date}>{formatOrderDate(order.createdAt)}</span>
-                  <span className={styles.price}>{formatPrice(order.total)}</span>
                   <ChevronRight size={17} className={styles.chevron} aria-hidden />
                 </button>
 

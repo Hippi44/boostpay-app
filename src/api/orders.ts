@@ -122,7 +122,6 @@ export const getOrderStats = (orders: Order[]) => ({
   completed: orders.filter((o) => o.status === 'completed').length,
   processing: orders.filter((o) => o.status === 'processing').length,
   cancelled: orders.filter((o) => o.status === 'cancelled').length,
-  spent: orders.filter((o) => o.status !== 'cancelled').reduce((sum, o) => sum + o.total, 0),
 });
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {

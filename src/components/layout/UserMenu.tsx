@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, CreditCard, Heart, LogOut, Package, User as UserIcon } from 'lucide-react';
+import { ChevronDown, Heart, LogOut, Package, User as UserIcon } from 'lucide-react';
 import type { User } from '@/types';
 import { initials } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -8,9 +8,8 @@ import { useClickOutside } from '@/hooks/useClickOutside';
 import styles from './UserMenu.module.css';
 
 const links = [
-  { to: '/account/orders', label: 'Заказы', icon: Package },
   { to: '/account/profile', label: 'Профиль', icon: UserIcon },
-  { to: '/account/payments', label: 'Способы оплаты', icon: CreditCard },
+  { to: '/account/orders', label: 'Заказы', icon: Package },
   { to: '/account/favorites', label: 'Избранное', icon: Heart },
 ] as const;
 

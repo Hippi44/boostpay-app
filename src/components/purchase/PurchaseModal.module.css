@@ -264,7 +264,59 @@
   }
 
   .summary {
-    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+  }
+
+  .summaryProduct {
+    display: none;
+  }
+
+  .promo {
+    display: none;
+  }
+
+  .rows {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .total {
+    font-size: 15px;
+  }
+
+  .total dd {
+    font-size: 22px;
+  }
+
+  .secure,
+  .support,
+  .note {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .layout {
+    padding-bottom: 6px;
+  }
+
+  .summary {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: 0 -18px;
+    padding: 14px 18px 16px;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--surface);
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.35);
   }
 }
 

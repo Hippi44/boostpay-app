@@ -116,12 +116,49 @@
 }
 
 .mobile {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
   padding: 8px 0 20px;
   border-top: 1px solid var(--border);
   background: var(--bg);
   max-height: calc(100vh - var(--header-h-mobile));
   overflow-y: auto;
-  animation: fadeIn var(--t-fast) var(--ease-out);
+  pointer-events: none;
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out),
+    visibility 0s linear var(--t-fast);
+}
+
+.mobileOpen {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.backdrop {
+  position: fixed;
+  inset: var(--header-h-mobile) 0 0;
+  z-index: calc(var(--z-header) - 1);
+  background: rgba(7, 5, 16, 0.62);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--t-base) var(--ease),
+    visibility 0s linear var(--t-base);
+}
+
+.backdropVisible {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .mobileTitle {
@@ -141,21 +178,111 @@
 }
 
 .mobileLink {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 11px;
   padding: 11px 12px;
   border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   background: var(--surface);
   font-size: 15px;
   font-weight: 500;
   color: var(--text);
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
 }
 
 .mobileLink:active {
   background: var(--surface-hover);
 }
 
+.mobileLink svg {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.mobileLinkActive {
+  border-color: var(--border-accent);
+  background: var(--accent-soft);
+  color: var(--accent-2);
+}
+
+.mobileLinkActive svg {
+  color: var(--accent-2);
+}
+
 .mobileLogin {
   margin-top: 18px;
+}
+
+/* --- Блок пользователя в мобильном меню ----------------------------------- */
+
+.mobileUser {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.mobileAvatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--gradient-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mobileAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mobileUserText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.mobileUserText b {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobileUserText span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.mobileLogout {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
+  transition: background var(--t-fast) var(--ease);
+}
+
+.mobileLogout:hover {
+  background: var(--danger-soft);
 }
 
 /* В мобильном меню поиск нужен снова — в самой шапке он скрыт. */

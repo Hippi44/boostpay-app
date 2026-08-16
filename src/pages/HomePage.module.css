@@ -55,3 +55,9 @@
     gap: 10px;
   }
 }
+
+@media (max-width: 360px) {
+  .products {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock3, Heart, ShieldCheck, Zap } from 'lucide-react';
+import { Heart, Zap } from 'lucide-react';
 import type { ProductView } from '@/types';
-import { formatNumber, formatPrice } from '@/lib/format';
+import { formatPrice } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { useFavorites } from '@/context/FavoritesContext';
 import { useToast } from '@/context/ToastContext';
@@ -68,12 +68,6 @@ export function ProductCard({ product, compact, className }: ProductCardProps) {
             {product.title}
           </Link>
 
-          <p className={styles.meta}>
-            <Clock3 size={13} aria-hidden />
-            {product.deliveryTime}
-            {product.sold > 0 && <span className={styles.sold}>· {formatNumber(product.sold)} продаж</span>}
-          </p>
-
           <div className={styles.footer}>
             <div className={styles.prices}>
               <span className={styles.price}>{priceLabel}</span>
@@ -92,11 +86,6 @@ export function ProductCard({ product, compact, className }: ProductCardProps) {
               {product.inStock ? 'Купить' : 'Нет в наличии'}
             </Button>
           </div>
-
-          <p className={styles.secure}>
-            <ShieldCheck size={13} aria-hidden />
-            Безопасная оплата · Выдача {product.deliveryTime.toLowerCase()}
-          </p>
         </div>
       </article>
 

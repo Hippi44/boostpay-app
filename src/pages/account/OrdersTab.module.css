@@ -10,6 +10,12 @@
   overflow-x: auto;
   margin-top: 18px;
   border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab {
@@ -71,7 +77,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) auto auto auto 18px;
+  grid-template-columns: 84px minmax(0, 1fr) auto 18px;
   align-items: center;
   gap: 16px;
   width: 100%;
@@ -92,6 +98,17 @@
   display: grid;
   gap: 3px;
   min-width: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.meta .price {
+  margin-left: auto;
 }
 
 .game {
@@ -169,6 +186,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   padding: 10px 14px;
   border: 1px dashed var(--border-accent);
   border-radius: var(--radius-md);
@@ -177,10 +195,16 @@
   color: var(--text-muted);
 }
 
+.code > span {
+  flex-shrink: 0;
+}
+
 .code b {
+  min-width: 0;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 14px;
   letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
   color: var(--text);
 }
 
@@ -225,7 +249,7 @@
 
 @media (max-width: 760px) {
   .row {
-    grid-template-columns: 64px minmax(0, 1fr) auto;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
     grid-template-areas:
       'cover main chevron'
       'cover meta meta';
@@ -235,12 +259,22 @@
 
   .cover {
     grid-area: cover;
-    width: 64px;
-    height: 64px;
+    width: 56px;
+    height: 56px;
   }
 
   .main {
     grid-area: main;
+  }
+
+  .meta {
+    grid-area: meta;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .meta .price {
+    margin-left: 0;
   }
 
   .chevron {
@@ -248,23 +282,8 @@
     align-self: start;
   }
 
-  .row > :nth-child(3) {
-    grid-area: meta;
-    justify-self: start;
-  }
-
-  .date,
-  .price {
-    grid-area: meta;
-    align-self: center;
-  }
-
-  .date {
-    justify-self: center;
-  }
-
-  .price {
-    justify-self: end;
+  .details {
+    padding: 0 12px 14px 12px;
   }
 
   .help {

@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { CreditCard, Heart, LogOut, ShoppingBag, User as UserIcon } from 'lucide-react';
+import { Heart, LogOut, ShoppingBag, User as UserIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -8,9 +8,8 @@ import { cn } from '@/lib/cn';
 import styles from './AccountPage.module.css';
 
 const nav: Array<{ to: string; label: string; icon: LucideIcon }> = [
-  { to: '/account/orders', label: 'Заказы', icon: ShoppingBag },
   { to: '/account/profile', label: 'Профиль', icon: UserIcon },
-  { to: '/account/payments', label: 'Способы оплаты', icon: CreditCard },
+  { to: '/account/orders', label: 'Заказы', icon: ShoppingBag },
   { to: '/account/favorites', label: 'Избранное', icon: Heart },
 ];
 

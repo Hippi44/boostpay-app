@@ -16,7 +16,6 @@ const info = [
 const account = [
   { to: '/account/orders', label: 'Мои заказы' },
   { to: '/account/profile', label: 'Профиль' },
-  { to: '/account/payments', label: 'Способы оплаты' },
   { to: '/account/favorites', label: 'Избранное' },
 ];
 
@@ -25,9 +24,6 @@ const socials = [
   { href: contacts.discord, label: 'Discord', icon: Users },
   { href: contacts.vk, label: 'ВКонтакте', icon: MessageCircle },
 ];
-
-/** Способы оплаты, которые реально работают в 2026-м: QIWI закрылся в 2024-м. */
-const paySystems = ['СБП', 'МИР', 'VISA', 'mastercard', 'ЮMoney', 'USDT'];
 
 export function Footer() {
   const categories = getCategoriesSync();
@@ -125,14 +121,6 @@ export function Footer() {
               Политика конфиденциальности
             </Link>
           </div>
-
-          <ul className={styles.pay}>
-            {paySystems.map((system) => (
-              <li key={system} className={styles.payItem}>
-                {system}
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </footer>

@@ -346,11 +346,15 @@
 @media (max-width:900px) {
   .layout,.skeleton { grid-template-columns:1fr; gap:22px; }
   .media { min-height:auto; aspect-ratio:4/3; }
+  .features { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:620px) {
   .layout { margin-top:14px; padding:12px; border-radius:16px; }
   .info { padding:4px 2px; }
   .buyBoxHead { align-items:flex-start; flex-direction:column; gap:6px; }
+  .buyActions { gap:8px; }
+  .buyActions > *:first-child { padding-inline:14px; }
+  .favorite { flex-basis:44px; width:44px; }
   .features { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .fieldsGrid { grid-template-columns:1fr; }
   .related { margin-top:38px; padding-top:24px; }

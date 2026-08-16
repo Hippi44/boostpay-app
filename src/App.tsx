@@ -13,7 +13,6 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { AccountPage } from './pages/account/AccountPage';
 import { OrdersTab } from './pages/account/OrdersTab';
 import { ProfileTab } from './pages/account/ProfileTab';
-import { PaymentsTab } from './pages/account/PaymentsTab';
 import { FavoritesTab } from './pages/account/FavoritesTab';
 
 export function App() {
@@ -42,7 +41,6 @@ export function App() {
                   <Route index element={<Navigate to="/account/orders" replace />} />
                   <Route path="orders" element={<OrdersTab />} />
                   <Route path="profile" element={<ProfileTab />} />
-                  <Route path="payments" element={<PaymentsTab />} />
                   <Route path="favorites" element={<FavoritesTab />} />
                 </Route>
 

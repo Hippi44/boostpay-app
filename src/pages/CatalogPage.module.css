@@ -96,6 +96,8 @@
 
   .sidebarOpen {
     display: flex;
+    max-height: calc(100vh - var(--header-h-mobile) - 24px);
+    overflow-y: auto;
     animation: fadeInUp var(--t-base) var(--ease-out);
   }
 
@@ -134,5 +136,11 @@
 
   .grid {
     gap: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .grid {
+    grid-template-columns: 1fr;
   }
 }

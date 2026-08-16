@@ -107,10 +107,14 @@
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
+    gap: 14px;
   }
 
+  /* Сайдбар липнет под шапку — вкладки кабинета всегда под рукой. */
   .sidebar {
-    position: static;
+    position: sticky;
+    top: calc(var(--header-h) + 10px);
+    z-index: var(--z-dropdown);
     padding: 16px;
   }
 
@@ -119,7 +123,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto auto;
     column-gap: 14px;
-    padding-bottom: 16px;
+    padding-bottom: 14px;
   }
 
   .avatar {
@@ -137,13 +141,22 @@
   .nav {
     grid-auto-flow: column;
     grid-auto-columns: max-content;
+    gap: 4px;
     overflow-x: auto;
-    padding-bottom: 4px;
+    margin-top: 12px;
+    padding: 2px 2px 6px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
   }
 
   .navItem {
     border-left: 0;
     border-bottom: 2px solid transparent;
+    padding: 10px 12px;
     white-space: nowrap;
   }
 
@@ -152,6 +165,44 @@
   }
 
   .content {
-    padding: 18px 16px;
+    padding: 20px 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 14px 0 40px;
+  }
+
+  .sidebar {
+    top: calc(var(--header-h-mobile) + 6px);
+    padding: 12px;
+    border-radius: var(--radius-lg);
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .userName {
+    font-size: 15px;
+  }
+
+  .navItem {
+    gap: 8px;
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+
+  .navItem svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .content {
+    padding: 16px 14px;
+    border-radius: var(--radius-lg);
   }
 }

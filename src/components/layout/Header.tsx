@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Headphones, Menu, Package, X } from 'lucide-react';
+import {
+  Headphones,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  Package,
+  User as UserIcon,
+  X,
+} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useOrders } from '@/context/OrdersContext';
 import { useToast } from '@/context/ToastContext';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { getCategoriesSync } from '@/api/catalog';
+import { initials } from '@/lib/format';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { Logo } from './Logo';
 import { CatalogMenu } from './CatalogMenu';
@@ -27,6 +36,16 @@ export function Header() {
   // Меню закрывается при переходе — иначе оно перекрывает новую страницу.
   useEffect(() => setMobileOpen(false), [location.pathname]);
 
+  // Закрытие по Escape, как у модалок.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -42,6 +61,7 @@ export function Header() {
   const activeOrders = orders.filter((o) => o.status !== 'cancelled').length;
 
   const handleLogout = async () => {
+    setMobileOpen(false);
     await logout();
     toast.info('Вы вышли из аккаунта');
   };
@@ -102,53 +122,95 @@ export function Header() {
           </div>
         </div>
 
-        {mobileOpen && (
-          <div className={styles.mobile}>
-            <div className="container">
-              <SearchBar
-                className={styles.mobileSearch}
-                onNavigate={() => setMobileOpen(false)}
-              />
+        <div className={cn(styles.mobile, mobileOpen && styles.mobileOpen)} aria-hidden={!mobileOpen}>
+          <div className="container">
+            <SearchBar
+              className={styles.mobileSearch}
+              onNavigate={() => setMobileOpen(false)}
+            />
 
-              <p className={styles.mobileTitle}>Категории</p>
-              <ul className={styles.mobileList}>
-                {getCategoriesSync().map((category) => (
-                  <li key={category.id}>
-                    <Link to={`/catalog/${category.slug}`} className={styles.mobileLink}>
-                      {category.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            <p className={styles.mobileTitle}>Категории</p>
+            <ul className={styles.mobileList}>
+              {getCategoriesSync().map((category) => (
+                <li key={category.id}>
+                  <NavLink
+                    to={`/catalog/${category.slug}`}
+                    className={({ isActive }) =>
+                      cn(styles.mobileLink, isActive && styles.mobileLinkActive)
+                    }
+                  >
+                    {category.title}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
 
-              <p className={styles.mobileTitle}>Разделы</p>
-              <ul className={styles.mobileList}>
-                <li>
-                  <Link to="/catalog" className={styles.mobileLink}>
-                    Все товары
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/support" className={styles.mobileLink}>
-                    Поддержка
-                  </Link>
-                </li>
-                <li>
-                  <Link to={user ? '/account/orders' : '/'} className={styles.mobileLink}>
-                    Личный кабинет
-                  </Link>
-                </li>
-              </ul>
+            <p className={styles.mobileTitle}>Разделы</p>
+            <ul className={styles.mobileList}>
+              <li>
+                <NavLink
+                  to="/catalog"
+                  end
+                  className={({ isActive }) =>
+                    cn(styles.mobileLink, isActive && styles.mobileLinkActive)
+                  }
+                >
+                  <LayoutGrid size={17} aria-hidden />
+                  Все товары
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to="/support"
+                  className={({ isActive }) =>
+                    cn(styles.mobileLink, isActive && styles.mobileLinkActive)
+                  }
+                >
+                  <Headphones size={17} aria-hidden />
+                  Поддержка
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to={user ? '/account/orders' : '/account/profile'}
+                  className={({ isActive }) =>
+                    cn(styles.mobileLink, isActive && styles.mobileLinkActive)
+                  }
+                >
+                  <UserIcon size={17} aria-hidden />
+                  Личный кабинет
+                </NavLink>
+              </li>
+            </ul>
 
-              {!user && (
-                <Button block className={styles.mobileLogin} onClick={() => setAuthOpen(true)}>
-                  Войти или зарегистрироваться
-                </Button>
-              )}
-            </div>
+            {user ? (
+              <div className={styles.mobileUser}>
+                <span className={styles.mobileAvatar} aria-hidden>
+                  {user.avatar ? <img src={user.avatar} alt="" /> : initials(user.name)}
+                </span>
+                <span className={styles.mobileUserText}>
+                  <b>{user.name}</b>
+                  <span>ID: {user.publicId}</span>
+                </span>
+                <button type="button" className={styles.mobileLogout} onClick={handleLogout}>
+                  <LogOut size={17} aria-hidden />
+                  Выйти
+                </button>
+              </div>
+            ) : (
+              <Button block className={styles.mobileLogin} onClick={() => setAuthOpen(true)}>
+                Войти или зарегистрироваться
+              </Button>
+            )}
           </div>
-        )}
+        </div>
       </header>
+
+      <div
+        className={cn(styles.backdrop, mobileOpen && styles.backdropVisible)}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden
+      />
 
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </>

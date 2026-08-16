@@ -87,7 +87,7 @@
   .viewport {
     right: 12px;
     left: 12px;
-    bottom: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     width: auto;
   }
 }
