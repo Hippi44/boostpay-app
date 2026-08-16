@@ -167,29 +167,34 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
   margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
+/* Цена всегда в одной строке с кнопкой: блок цен сжимается, а не переносит
+   кнопку вниз — иначе карточки в сетке выглядят по-разному. */
 .prices {
   display: flex;
   min-width: 0;
+  flex: 1;
   align-items: baseline;
   gap: 7px;
-  flex-wrap: wrap;
 }
 
 .price {
+  min-width: 0;
   color: #fff;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .oldPrice {
+  flex-shrink: 0;
   color: #777386;
   font-size: 12px;
   text-decoration: line-through;
