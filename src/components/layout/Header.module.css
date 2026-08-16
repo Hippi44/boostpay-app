@@ -330,3 +330,14 @@
     border-radius: var(--radius-sm);
   }
 }
+
+/* Страховка: на десктопе мобильное меню не рендерится вовсе, даже если
+   состояние успело «залипнуть» при ресайзе окна. */
+@media (min-width: 761px) {
+  .mobile,
+  .mobileOpen,
+  .backdrop,
+  .backdropVisible {
+    display: none;
+  }
+}

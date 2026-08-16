@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useOrders } from '@/context/OrdersContext';
 import { useToast } from '@/context/ToastContext';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { getCategoriesSync } from '@/api/catalog';
@@ -32,6 +33,14 @@ export function Header() {
   const [authOpen, setAuthOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  // На десктопе бургер-меню не существует — принудительно закрываем, если
+  // окно стало шире мобильного брейкпоинта (иначе меню зависает на весь экран).
+  const isDesktop = useMediaQuery('(min-width: 761px)');
+
+  useEffect(() => {
+    if (isDesktop) setMobileOpen(false);
+  }, [isDesktop]);
 
   // Меню закрывается при переходе — иначе оно перекрывает новую страницу.
   useEffect(() => setMobileOpen(false), [location.pathname]);
