@@ -24,7 +24,7 @@ export function ProductCard({ product, compact, className }: ProductCardProps) {
 
   const isFavorite = favorites.has(product.id);
   const priceLabel = product.variablePrice
-    ? `от ${formatPrice(product.variablePrice.min)}`
+    ? formatPrice(product.variablePrice.min)
     : formatPrice(product.price);
 
   const toggleFavorite = () => {
