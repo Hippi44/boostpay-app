@@ -40,6 +40,8 @@ export interface Game {
   /** Плашка на обложке: «ХИТ», «ПОПУЛЯРНО», «NEW» */
   badge?: string;
   popular: boolean;
+  /** Отключённая игра скрыта из публичного каталога вместе со своими товарами. */
+  isActive: boolean;
 }
 
 /** Поле, которое покупатель заполняет при оплате (ID игрока, email, логин). */
@@ -78,6 +80,8 @@ export interface Product {
    */
   variablePrice?: { min: number; max: number; presets: number[] };
   createdAt: string;
+  /** Отключённый товар скрыт из публичного каталога. */
+  isActive: boolean;
 }
 
 /** Товар вместе с раскрытой игрой и категориями — то, что рисует UI. */
@@ -135,6 +139,8 @@ export interface SavedCard {
   isDefault: boolean;
 }
 
+export type UserRole = 'customer' | 'admin';
+
 export interface User {
   id: string;
   /** Публичный ID из макета: 568293 */
@@ -145,6 +151,7 @@ export interface User {
   telegram: string;
   avatar: string | null;
   createdAt: string;
+  role: UserRole;
 }
 
 export interface Review {

@@ -38,7 +38,7 @@ export function SearchBar({
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     const trimmed = query.trim();
-    if (trimmed) go(`/catalog?search=${encodeURIComponent(trimmed)}`);
+    if (trimmed) go(`/catalog?q=${encodeURIComponent(trimmed)}`);
   };
 
   return (

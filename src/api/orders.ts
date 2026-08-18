@@ -1,13 +1,18 @@
 import type { Order, OrderStatus, PaymentMethodId, ProductView } from '@/types';
 import { STORAGE_KEYS, delay, orderNumber, storage, uid } from '@/lib/storage';
 import { getProductById } from './catalog';
+import { normalizeAssetUrl } from './catalogStore';
 
 /**
  * Заказы. Хранятся в localStorage, у каждого заказа снимок данных товара —
  * так история остаётся корректной, даже если товар изменили или убрали.
  */
 
-const readAll = (): Order[] => storage.get<Order[]>(STORAGE_KEYS.orders, []);
+/** Чинит устаревшие пути обложек (без base-префикса) у старых заказов. */
+const readAll = (): Order[] =>
+  storage
+    .get<Order[]>(STORAGE_KEYS.orders, [])
+    .map((order) => ({ ...order, cover: normalizeAssetUrl(order.cover) ?? order.cover }));
 const writeAll = (orders: Order[]) => storage.set(STORAGE_KEYS.orders, orders);
 
 const deliveryCode = () =>
@@ -63,6 +68,34 @@ export const getOrders = async (userId: string): Promise<Order[]> => {
   return readAll()
     .filter((o) => o.userId === userId)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+};
+
+/* --- Admin: заказы --------------------------------------------------------- */
+
+/** Все заказы — только для админки. Обычный пользователь видит только свои. */
+export const getAllOrders = async (): Promise<Order[]> => {
+  await delay(250);
+  return [...readAll()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+};
+
+export const getOrderByIdAdmin = async (orderId: string): Promise<Order | null> => {
+  await delay(150);
+  return readAll().find((o) => o.id === orderId) ?? null;
+};
+
+/** Смена статуса заказа из админки; сохраняется в localStorage. */
+export const updateOrderStatus = async (
+  orderId: string,
+  status: OrderStatus,
+): Promise<Order> => {
+  await delay(200);
+  const orders = readAll();
+  const index = orders.findIndex((o) => o.id === orderId);
+  if (index === -1) throw new Error('Заказ не найден');
+  const updated: Order = { ...orders[index], status };
+  orders[index] = updated;
+  writeAll(orders);
+  return updated;
 };
 
 export const getOrder = async (userId: string, orderId: string): Promise<Order | null> => {

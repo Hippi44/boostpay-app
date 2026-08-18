@@ -17,6 +17,7 @@ const game = (
   description,
   badge: opts.badge,
   popular: opts.popular ?? false,
+  isActive: true,
 });
 
 /**

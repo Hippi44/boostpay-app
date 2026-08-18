@@ -10,6 +10,26 @@
   color: var(--text-muted);
 }
 
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: color var(--t-fast) var(--ease);
+}
+
+.back:hover {
+  color: var(--accent-2);
+}
+
 .crumbs a:hover {
   color: var(--accent-2);
 }

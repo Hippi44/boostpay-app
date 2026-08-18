@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, Heart, LogOut, Package, User as UserIcon } from 'lucide-react';
+import { ChevronDown, Heart, LogOut, Package, ShieldCheck, User as UserIcon } from 'lucide-react';
 import type { User } from '@/types';
 import { initials } from '@/lib/format';
 import { cn } from '@/lib/cn';
@@ -23,6 +23,9 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useClickOutside(ref, () => setOpen(false), open);
+
+  const adminLink =
+    user.role === 'admin' ? [{ to: '/admin', label: 'Админ-панель', icon: ShieldCheck }] : [];
 
   return (
     <div className={styles.root} ref={ref}>
@@ -48,7 +51,7 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
           </div>
 
           <nav className={styles.nav}>
-            {links.map(({ to, label, icon: Icon }) => (
+            {[...adminLink, ...links].map(({ to, label, icon: Icon }) => (
               <Link key={to} to={to} className={styles.link} onClick={() => setOpen(false)}>
                 <Icon size={16} aria-hidden />
                 {label}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
+  ArrowLeft,
   ChevronRight,
   Clock3,
   Headphones,
@@ -51,6 +52,7 @@ const guarantees = [
 
 export function ProductPage() {
   const { productSlug } = useParams();
+  const navigate = useNavigate();
   const favorites = useFavorites();
   const toast = useToast();
 
@@ -127,9 +129,21 @@ export function ProductPage() {
     ? `от ${formatPrice(product.variablePrice.min)}`
     : formatPrice(product.price);
 
+  /** «Назад» — туда, откуда пришли; если страница открыта напрямую — к товарам игры. */
+  const handleBack = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) navigate(-1);
+    else navigate(`/game/${product.game.slug}`, { replace: true });
+  };
+
   return (
     <div className={styles.page}>
       <div className="container">
+        <button type="button" className={styles.back} onClick={handleBack}>
+          <ArrowLeft size={15} aria-hidden />
+          Назад
+        </button>
+
         <nav className={styles.crumbs} aria-label="Навигация">
           <Link to="/">Главная</Link>
           <ChevronRight size={13} aria-hidden />

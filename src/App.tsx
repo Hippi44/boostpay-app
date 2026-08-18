@@ -14,6 +14,15 @@ import { AccountPage } from './pages/account/AccountPage';
 import { OrdersTab } from './pages/account/OrdersTab';
 import { ProfileTab } from './pages/account/ProfileTab';
 import { FavoritesTab } from './pages/account/FavoritesTab';
+import { RequireAdmin } from './admin/RequireAdmin';
+import { AdminLayout } from './admin/AdminLayout';
+import { AdminLoginPage } from './admin/pages/AdminLogin';
+import { AdminDashboard } from './admin/pages/AdminDashboard';
+import { AdminGames } from './admin/pages/AdminGames';
+import { AdminProducts } from './admin/pages/AdminProducts';
+import { AdminOrders } from './admin/pages/AdminOrders';
+import { AdminUsers } from './admin/pages/AdminUsers';
+import { AdminSettings } from './admin/pages/AdminSettings';
 
 export function App() {
   return (
@@ -45,6 +54,23 @@ export function App() {
                 </Route>
 
                 <Route path="*" element={<NotFoundPage />} />
+              </Route>
+
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route
+                path="/admin"
+                element={
+                  <RequireAdmin>
+                    <AdminLayout />
+                  </RequireAdmin>
+                }
+              >
+                <Route index element={<AdminDashboard />} />
+                <Route path="games" element={<AdminGames />} />
+                <Route path="products" element={<AdminProducts />} />
+                <Route path="orders" element={<AdminOrders />} />
+                <Route path="users" element={<AdminUsers />} />
+                <Route path="settings" element={<AdminSettings />} />
               </Route>
             </Routes>
           </FavoritesProvider>

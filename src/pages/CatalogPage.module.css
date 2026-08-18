@@ -2,6 +2,26 @@
   padding: 26px 0 64px;
 }
 
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: color var(--t-fast) var(--ease);
+}
+
+.back:hover {
+  color: var(--accent-2);
+}
+
+.section {
+  margin-top: 30px;
+}
+
 .head {
   display: flex;
   align-items: flex-end;
@@ -30,11 +50,6 @@
   min-width: 208px;
 }
 
-/* Кнопка «Фильтры» нужна только там, где сайдбар скрыт. */
-.filtersToggle {
-  display: none;
-}
-
 .categories {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -42,20 +57,33 @@
   margin-top: 24px;
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: 244px minmax(0, 1fr);
-  gap: 22px;
+/* Шаг «выбор игры» на странице раздела */
+.gamesSection {
   margin-top: 26px;
 }
 
-.sidebar {
-  position: sticky;
-  top: 88px;
+.hint {
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.allGames {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
 }
 
 .results {
   min-width: 0;
+  margin-top: 26px;
 }
 
 .count {
@@ -78,35 +106,31 @@
   .categories {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .allGames {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 900px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .filtersToggle {
-    display: inline-flex;
-  }
-
-  .sidebar {
-    position: static;
-    display: none;
-  }
-
-  .sidebarOpen {
-    display: flex;
-    max-height: calc(100vh - var(--header-h-mobile) - 24px);
-    overflow-y: auto;
-    animation: fadeInUp var(--t-base) var(--ease-out);
-  }
-
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .categories {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .games {
+    grid-template-columns: 1fr;
+  }
+
+  .allGames {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -14,12 +14,22 @@ interface StoredUser extends User {
 const readUsers = (): StoredUser[] => storage.get<StoredUser[]>(STORAGE_KEYS.users, []);
 const writeUsers = (users: StoredUser[]) => storage.set(STORAGE_KEYS.users, users);
 
-const strip = ({ password: _password, ...user }: StoredUser): User => user;
+const strip = ({ password: _password, ...user }: StoredUser): User => ({
+  ...user,
+  role: user.role ?? 'customer',
+});
 
 const publicId = () => String(Math.floor(100000 + Math.random() * 900000));
 
 /** Демо-аккаунт из макета — чтобы кабинет было чем наполнить сразу. */
 export const DEMO_CREDENTIALS = { email: 'demo@boostpay.store', password: 'demo1234' };
+
+/**
+ * Тестовый администратор для MVP. Это НЕ production security — клиентская
+ * проверка роли защищает только интерфейс, а не данные.
+ */
+export const ADMIN_CREDENTIALS = { email: 'admin@boostpay.local', password: 'admin1234' };
+export const ADMIN_PUBLIC_ID = '123945';
 
 const demoUser = (): StoredUser => ({
   id: 'user-demo',
@@ -31,14 +41,46 @@ const demoUser = (): StoredUser => ({
   telegram: '@alexey',
   avatar: null,
   createdAt: '2026-01-14T09:20:00.000Z',
+  role: 'customer',
 });
 
-/** Создаёт демо-аккаунт при первом запуске. */
+const adminUser = (): StoredUser => ({
+  id: 'user-admin',
+  publicId: ADMIN_PUBLIC_ID,
+  name: 'Администратор',
+  email: ADMIN_CREDENTIALS.email,
+  password: ADMIN_CREDENTIALS.password,
+  phone: '',
+  telegram: '',
+  avatar: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  role: 'admin',
+});
+
+/** Создаёт демо-аккаунт и администратора при первом запуске. */
 export const seedUsers = (): void => {
   const users = readUsers();
+  let changed = false;
   if (!users.some((u) => u.id === 'user-demo')) {
-    writeUsers([demoUser(), ...users]);
+    users.unshift(demoUser());
+    changed = true;
   }
+  const adminIndex = users.findIndex((u) => u.id === 'user-admin');
+  if (adminIndex === -1) {
+    users.push(adminUser());
+    changed = true;
+  } else if (
+    users[adminIndex].publicId !== ADMIN_PUBLIC_ID ||
+    users[adminIndex].role !== 'admin'
+  ) {
+    users[adminIndex] = {
+      ...users[adminIndex],
+      publicId: ADMIN_PUBLIC_ID,
+      role: 'admin',
+    };
+    changed = true;
+  }
+  if (changed) writeUsers(users);
 };
 
 export class AuthError extends Error {
@@ -78,6 +120,7 @@ export const register = async (input: {
     telegram: '',
     avatar: null,
     createdAt: new Date().toISOString(),
+    role: 'customer',
   };
 
   writeUsers([...users, user]);
@@ -150,4 +193,19 @@ export const changePassword = async (
   }
   users[index] = { ...users[index], password: next };
   writeUsers(users);
+};
+
+/* --- Admin: пользователи -------------------------------------------------- */
+
+/** Все пользователи без паролей — для раздела «Пользователи» в админке. */
+export const getAllUsers = async (): Promise<User[]> => {
+  await delay(250);
+  return readUsers()
+    .map(strip)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+};
+
+export const getUserById = (id: string): User | null => {
+  const user = readUsers().find((u) => u.id === id);
+  return user ? strip(user) : null;
 };

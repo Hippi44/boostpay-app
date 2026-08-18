@@ -33,6 +33,7 @@ const p = (gameSlug: string, slug: string, title: string, price: number, o: Opts
     fields: o.fields ?? gameTopUpFields,
     variablePrice: o.variablePrice,
     createdAt: `2026-0${(seq % 7) + 1}-1${seq % 10}T10:00:00.000Z`,
+    isActive: true,
   };
 };
 

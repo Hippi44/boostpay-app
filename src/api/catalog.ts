@@ -1,50 +1,58 @@
-import { categories, categoryById, categoryBySlug } from '@/data/categories';
-import { gameById, gameBySlug, games } from '@/data/games';
-import { products } from '@/data/products';
 import type { Category, Game, Product, ProductView } from '@/types';
 import { delay } from '@/lib/storage';
+import {
+  getCategories as storeGetCategories,
+  getCategoryById,
+  getCategoryBySlug as storeGetCategoryBySlug,
+  getGameById,
+  getGameBySlug as storeGetGameBySlug,
+  getGames as storeGetGames,
+  getProducts as storeGetProducts,
+} from './catalogStore';
 
 /**
- * Каталог. Сейчас источник данных — статические файлы из `src/data`.
- * Функции возвращают промисы, поэтому при подключении бэкенда или админки
- * достаточно заменить тело каждой функции на fetch — UI не меняется.
+ * Каталог для публичного магазина. Источник данных — localStorage
+ * (`catalogStore`), куда при первом запуске попадают статические seed-данные.
+ * Все выборки отдают только активные игры и товары.
  */
 
 /** Собирает товар вместе с игрой и категориями — форма, удобная для UI. */
 export const toView = (product: Product): ProductView => {
-  const game = gameById.get(product.gameId);
+  const game = getGameById(product.gameId);
   if (!game) throw new Error(`Игра не найдена для товара ${product.id}`);
   return {
     ...product,
     game,
     categories: game.categoryIds
-      .map((id) => categoryById.get(id))
+      .map((id) => getCategoryById(id))
       .filter((c): c is Category => Boolean(c)),
     cover: product.image ?? game.cover,
   };
 };
 
-const views = (): ProductView[] => products.map(toView);
+const activeProducts = (): Product[] => storeGetProducts().filter((p) => p.isActive);
+
+const views = (): ProductView[] =>
+  activeProducts()
+    .map(toView)
+    .filter((v) => v.game.isActive);
 
 export const getCategories = async (): Promise<Category[]> => {
   await delay(120);
-  return [...categories].sort((a, b) => a.order - b.order);
+  return [...storeGetCategories()].sort((a, b) => a.order - b.order);
 };
 
 export const getCategoriesSync = (): Category[] =>
-  [...categories].sort((a, b) => a.order - b.order);
+  [...storeGetCategories()].sort((a, b) => a.order - b.order);
 
 export const getGames = async (): Promise<Game[]> => {
   await delay(120);
-  return games;
+  return storeGetGames().filter((g) => g.isActive);
 };
 
-/** Сколько товаров в категории — для подписи на карточке категории. */
+/** Сколько активных товаров в категории — для подписи на карточке категории. */
 export const countByCategory = (categoryId: string): number =>
-  products.filter((p) => {
-    const game = gameById.get(p.gameId);
-    return game?.categoryIds.includes(categoryId);
-  }).length;
+  views().filter((p) => p.game.categoryIds.includes(categoryId)).length;
 
 export const getProducts = async (): Promise<ProductView[]> => {
   await delay(180);
@@ -54,10 +62,10 @@ export const getProducts = async (): Promise<ProductView[]> => {
 /** Популярные товары для главной — по одному лучшему предложению на игру. */
 export const getPopularProducts = async (limit = 10): Promise<ProductView[]> => {
   await delay(180);
-  const popularGames = games.filter((g) => g.popular);
+  const popularGames = storeGetGames().filter((g) => g.popular && g.isActive);
   const result: ProductView[] = [];
   for (const game of popularGames) {
-    const best = products
+    const best = activeProducts()
       .filter((p) => p.gameId === game.id)
       .sort((a, b) => b.sold - a.sold)[0];
     if (best) result.push(toView(best));
@@ -67,29 +75,69 @@ export const getPopularProducts = async (limit = 10): Promise<ProductView[]> => 
 
 export const getProductBySlug = async (slug: string): Promise<ProductView | null> => {
   await delay(150);
-  const product = products.find((p) => p.slug === slug);
+  const product = activeProducts().find((p) => p.slug === slug);
+  if (!product) return null;
+  const view = toView(product);
+  return view.game.isActive ? view : null;
+};
+
+/** Полный товар (включая отключённые) — для истории заказов и избранного. */
+export const getProductById = (id: string): ProductView | null => {
+  const product = storeGetProducts().find((p) => p.id === id);
   return product ? toView(product) : null;
 };
 
-export const getProductById = (id: string): ProductView | null => {
-  const product = products.find((p) => p.id === id);
-  return product ? toView(product) : null;
+/** Активные игры категории — для страницы раздела («сначала выбираешь игру»). */
+export const getGamesByCategorySync = (categorySlug: string): Game[] => {
+  const category = storeGetCategoryBySlug(categorySlug);
+  if (!category) return [];
+  return storeGetGames().filter((g) => g.isActive && g.categoryIds.includes(category.id));
+};
+
+/** Все активные игры всех категорий — для страницы «Все категории». */
+export const getAllGamesSync = (): Game[] => storeGetGames().filter((g) => g.isActive);
+
+/** Сколько активных товаров у игры — подпись на карточке игры. */
+export const countByGame = (gameId: string): number =>
+  activeProducts().filter((p) => p.gameId === gameId).length;
+
+/** Минимальная цена активных товаров игры — «от X ₽» на карточке игры. */
+export const minPriceByGame = (gameId: string): number | null => {
+  const prices = activeProducts()
+    .filter((p) => p.gameId === gameId)
+    .map((p) => p.variablePrice?.min ?? p.price);
+  return prices.length ? Math.min(...prices) : null;
 };
 
 export const getGameBySlug = async (slug: string): Promise<Game | null> => {
   await delay(120);
-  return gameBySlug.get(slug) ?? null;
+  const game = getGameBySlugSync(slug);
+  return game?.isActive ? game : null;
 };
 
 export const getCategoryBySlug = async (slug: string): Promise<Category | null> => {
   await delay(120);
-  return categoryBySlug.get(slug) ?? null;
+  return getCategoryBySlugSync(slug);
 };
+
+/** Синхронные lookup-функции для страниц магазина (заголовки, меню). */
+export const getGameBySlugSync = (slug: string): Game | null => {
+  const game = storeGetGameBySlug(slug);
+  return game?.isActive ? game : null;
+};
+
+export const getCategoryBySlugSync = (slug: string): Category | null =>
+  storeGetCategoryBySlug(slug);
 
 /** Товары игры — для страницы товара («другие предложения»). */
 export const getProductsByGame = async (gameId: string): Promise<ProductView[]> => {
   await delay(150);
-  return products.filter((p) => p.gameId === gameId).map(toView).sort((a, b) => a.price - b.price);
+  const game = getGameById(gameId);
+  if (!game || !game.isActive) return [];
+  return activeProducts()
+    .filter((p) => p.gameId === gameId)
+    .map(toView)
+    .sort((a, b) => a.price - b.price);
 };
 
 export type SortKey = 'popular' | 'price-asc' | 'price-desc' | 'new';
@@ -122,8 +170,8 @@ const sortProducts = (list: ProductView[], sort: SortKey): ProductView[] => {
 export const queryCatalog = async (query: CatalogQuery = {}): Promise<ProductView[]> => {
   await delay(200);
   const { categorySlug, gameSlug, search, sort = 'popular', minPrice, maxPrice } = query;
-  const category = categorySlug ? categoryBySlug.get(categorySlug) : undefined;
-  const game = gameSlug ? gameBySlug.get(gameSlug) : undefined;
+  const category = categorySlug ? storeGetCategoryBySlug(categorySlug) : undefined;
+  const game = gameSlug ? storeGetGameBySlug(gameSlug) : undefined;
   const needle = search?.trim().toLowerCase();
 
   const filtered = views().filter((p) => {
@@ -155,5 +203,6 @@ export const searchSuggest = (search: string, limit = 6): ProductView[] => {
 export const getCatalogMenu = (): Array<{ category: Category; games: Game[] }> =>
   getCategoriesSync().map((category) => ({
     category,
-    games: games.filter((g) => g.categoryIds.includes(category.id)),
+    games: storeGetGames()
+      .filter((g) => g.isActive && g.categoryIds.includes(category.id)),
   }));

@@ -1,19 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
-import { PackageSearch, SlidersHorizontal } from 'lucide-react';
-import type { ProductView } from '@/types';
-import { getCategoriesSync, queryCatalog, type SortKey } from '@/api/catalog';
-import { categoryBySlug } from '@/data/categories';
-import { gameBySlug } from '@/data/games';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, PackageSearch } from 'lucide-react';
+import type { Game, ProductView } from '@/types';
+import {
+  getAllGamesSync,
+  getCategoriesSync,
+  getCategoryBySlugSync,
+  getGameBySlugSync,
+  getGamesByCategorySync,
+  queryCatalog,
+  type SortKey,
+} from '@/api/catalog';
 import { plural } from '@/lib/format';
-import { cn } from '@/lib/cn';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SkeletonCards } from '@/components/ui/Skeleton';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { CategoryCard } from '@/components/catalog/CategoryCard';
-import { CatalogFilters } from '@/components/catalog/CatalogFilters';
+import { GameCard } from '@/components/catalog/GameCard';
 import styles from './CatalogPage.module.css';
 
 const sortOptions: Array<{ value: SortKey; label: string }> = [
@@ -23,6 +29,12 @@ const sortOptions: Array<{ value: SortKey; label: string }> = [
   { value: 'new', label: 'Сначала новинки' },
 ];
 
+/**
+ * Структура каталога по шагам: раздел → выбор игры → цены.
+ * - `/catalog` — все категории и все игры на одной странице;
+ * - `/catalog/:categorySlug` — игры раздела (сначала выбираешь игру);
+ * - `/game/:gameSlug` — товары (цены) выбранной игры.
+ */
 export function CatalogPage() {
   const { categorySlug, gameSlug } = useParams();
   const [params, setParams] = useSearchParams();
@@ -33,13 +45,33 @@ export function CatalogPage() {
 
   const [products, setProducts] = useState<ProductView[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const category = categorySlug ? categoryBySlug.get(categorySlug) : undefined;
-  const game = gameFilter ? gameBySlug.get(gameFilter) : undefined;
+  const category = categorySlug ? getCategoryBySlugSync(categorySlug) : undefined;
+  const game = gameFilter ? getGameBySlugSync(gameFilter) : undefined;
   const categories = useMemo(() => getCategoriesSync(), []);
+  const allGames = useMemo(() => getAllGamesSync(), []);
+
+  /** Игры раздела для шага выбора. */
+  const games = useMemo<Game[]>(
+    () => (categorySlug ? getGamesByCategorySync(categorySlug) : []),
+    [categorySlug],
+  );
+
+  /** Куда ведёт кнопка «Назад» со страницы товаров игры. */
+  const backToSlug = game ? categories.find((c) => c.id === game.categoryIds[0])?.slug : undefined;
+
+  /** Показ товаров: страница игры или результаты поиска. */
+  const isProductsView = Boolean(game || search);
+
+  /** Куда ведёт кнопка «Назад в каталог» над заголовком. */
+  const backPath = isProductsView ? (backToSlug ? `/catalog/${backToSlug}` : '/catalog') : '/catalog';
 
   useEffect(() => {
+    if (!isProductsView) {
+      setProducts([]);
+      setLoading(false);
+      return;
+    }
     let alive = true;
     setLoading(true);
     queryCatalog({ categorySlug, gameSlug: gameFilter, search, sort }).then((list) => {
@@ -50,7 +82,7 @@ export function CatalogPage() {
     return () => {
       alive = false;
     };
-  }, [categorySlug, gameFilter, search, sort]);
+  }, [categorySlug, gameFilter, search, sort, isProductsView]);
 
   const patchParams = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -61,56 +93,40 @@ export function CatalogPage() {
     setParams(next, { replace: true });
   };
 
-  const title = game?.title ?? category?.title ?? (search ? `Поиск: ${search}` : 'Все товары');
-  const subtitle = game?.description ?? category?.description ?? 'Каталог цифровых товаров';
+  const title =
+    game?.title ?? category?.title ?? (search ? `Поиск: ${search}` : 'Каталог');
+  const subtitle = game?.description ?? category?.description ?? 'Цифровые товары и пополнения';
 
   return (
     <div className={styles.page}>
       <div className="container">
+        {(isProductsView || categorySlug) && (
+          <Link to={backPath} className={styles.back}>
+            <ArrowLeft size={15} aria-hidden />
+            Назад в каталог
+          </Link>
+        )}
+
         <header className={styles.head}>
           <div>
             <h1 className={styles.title}>{title}</h1>
             <p className={styles.subtitle}>{subtitle}</p>
           </div>
 
-          <div className={styles.controls}>
-            <Button
-              variant="secondary"
-              size="sm"
-              className={styles.filtersToggle}
-              iconLeft={<SlidersHorizontal size={15} />}
-              onClick={() => setFiltersOpen((open) => !open)}
-            >
-              Фильтры
-            </Button>
-            <Select
-              options={sortOptions}
-              value={sort}
-              wrapperClassName={styles.sort}
-              aria-label="Сортировка"
-              onChange={(event) => patchParams({ sort: event.target.value })}
-            />
-          </div>
+          {isProductsView && (
+            <div className={styles.controls}>
+              <Select
+                options={sortOptions}
+                value={sort}
+                wrapperClassName={styles.sort}
+                aria-label="Сортировка"
+                onChange={(event) => patchParams({ sort: event.target.value })}
+              />
+            </div>
+          )}
         </header>
 
-        {!categorySlug && !gameSlug && !search && (
-          <section className={styles.categories}>
-            {categories.map((item) => (
-              <CategoryCard key={item.id} category={item} />
-            ))}
-          </section>
-        )}
-
-        <div className={styles.layout}>
-          <CatalogFilters
-            className={cn(styles.sidebar, filtersOpen && styles.sidebarOpen)}
-            categorySlug={categorySlug}
-            gameSlug={gameFilter}
-            search={search}
-            onSearchChange={(value) => patchParams({ q: value || null })}
-            onGameChange={(value) => patchParams({ game: value })}
-          />
-
+        {isProductsView ? (
           <div className={styles.results}>
             {!loading && (
               <p className={styles.count}>
@@ -132,16 +148,54 @@ export function CatalogPage() {
               <EmptyState
                 icon={<PackageSearch size={26} />}
                 title="Ничего не нашлось"
-                description="Попробуйте изменить запрос или сбросить фильтры."
+                description="Попробуйте изменить запрос."
                 action={
                   <Button variant="secondary" onClick={() => setParams({}, { replace: true })}>
-                    Сбросить фильтры
+                    Сбросить
                   </Button>
                 }
               />
             )}
           </div>
-        </div>
+        ) : categorySlug ? (
+          <section className={styles.gamesSection} aria-label="Выбор игры">
+            <p className={styles.hint}>Выберите игру — и мы покажем цены на неё</p>
+
+            {games.length ? (
+              <div className={styles.games}>
+                {games.map((item) => (
+                  <GameCard key={item.id} game={item} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                icon={<PackageSearch size={26} />}
+                title="Здесь пока пусто"
+                description="В этом разделе ещё нет доступных игр."
+              />
+            )}
+          </section>
+        ) : (
+          <>
+            <section className={styles.section}>
+              <SectionHeader title="Все категории" />
+              <div className={styles.categories}>
+                {categories.map((item) => (
+                  <CategoryCard key={item.id} category={item} />
+                ))}
+              </div>
+            </section>
+
+            <section className={styles.section}>
+              <SectionHeader title="Все игры" />
+              <div className={styles.allGames}>
+                {allGames.map((item) => (
+                  <GameCard key={item.id} game={item} />
+                ))}
+              </div>
+            </section>
+          </>
+        )}
       </div>
     </div>
   );
